@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - name: Install
+        run: python -m pip install -e ".[test,dev]"
+      - name: Lint (ruff)
+        run: ruff check .
+      - name: Format check
+        run: ruff format --check .
+      - name: Type checking (mypy)
+        run: mypy src
+      - name: Tests with coverage
+        env:
+          APP_ENV: test
+          PAYMENT_API_KEY: ${{ secrets.PAYMENT_API_KEY }}
+        run: pytest --cov=hotel_booking --cov-branch --cov-report=term-missing
+
+  package:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install build
+          python -m build
+          ls -l dist
+      - name: Install wheel in a clean environment
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          /tmp/clean/bin/python -c "import hotel_booking; print(hotel_booking.__version__)"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  docker:
+    needs: quality
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t hotel-booking:${{ github.sha }} .
+      - name: Smoke test /health
+        run: |
+          docker run -d --name api -p 8000:8000 hotel-booking:${{ github.sha }}
+          for i in $(seq 1 20); do curl -fs http://localhost:8000/health && exit 0; sleep 1; done
+          docker logs api; exit 1
