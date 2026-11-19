@@ -1,5 +1,6 @@
 """Loading and validation of config.yaml."""
 
+import os
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -36,6 +37,11 @@ def _section(data: dict[str, Any], key: str) -> dict[str, Any]:
     if not isinstance(value, dict):
         raise ConfigurationError(f"Section '{key}' must be a mapping")
     return value
+
+
+def config_path_from_env() -> Path:
+    """HOTEL_CONFIG environment variable overrides the default config.yaml."""
+    return Path(os.environ.get("HOTEL_CONFIG", "config.yaml"))
 
 
 def load_config(path: Path) -> AppConfig:

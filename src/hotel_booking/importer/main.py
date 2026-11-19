@@ -6,7 +6,7 @@ import logging
 import sys
 from pathlib import Path
 
-from hotel_booking.importer.config import load_config
+from hotel_booking.importer.config import config_path_from_env, load_config
 from hotel_booking.importer.exceptions import (
     ConfigurationError,
     DataSourceError,
@@ -21,7 +21,7 @@ logger = logging.getLogger("hotel_booking.importer")
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Import hotel rooms from CSV to JSON")
-    parser.add_argument("--config", type=Path, default=Path("config.yaml"))
+    parser.add_argument("--config", type=Path, default=config_path_from_env())
     parser.add_argument("--strict", action="store_true", help="stop on the first invalid record")
     args = parser.parse_args(argv)
     try:

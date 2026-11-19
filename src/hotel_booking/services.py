@@ -80,3 +80,12 @@ def potential_revenue(rooms: list[Room], nights: int = 1) -> float:
 def current_revenue(rooms: list[Room], nights: int = 1) -> float:
     """Revenue from rooms that are booked now."""
     return sum(room.price for room in rooms if not room.is_free) * nights
+
+
+def price_category(price: float) -> str:
+    """Category of a room by its price per night."""
+    if price >= 3000:
+        return "premium"
+    if price >= 1500:
+        return "standard"
+    return "budget"
