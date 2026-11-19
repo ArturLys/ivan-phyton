@@ -27,3 +27,6 @@ output/
 # IDE
 .vscode/
 .idea/
+
+# generated datasets
+data/rooms_*.csv
