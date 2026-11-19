@@ -9,8 +9,7 @@ def read_lines(path: Path) -> Iterator[str]:
     """Read a file line by line; the file is open only while the generator runs."""
     with path.open(encoding="utf-8") as file:
         next(file, None)  # skip header
-        for line in file:
-            yield line
+        yield from file
 
 
 def clean_lines(lines: Iterator[str]) -> Iterator[str]:

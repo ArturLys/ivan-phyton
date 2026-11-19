@@ -16,14 +16,25 @@ ORDER BY r.price, r.number
 """
 
 
-def free_rooms(db_path: str, check_in: date, check_out: date, room_type: str | None = None,
-               max_price: float | None = None) -> list[tuple[int, str, float]]:
+def free_rooms(
+    db_path: str,
+    check_in: date,
+    check_out: date,
+    room_type: str | None = None,
+    max_price: float | None = None,
+) -> list[tuple[int, str, float]]:
     connection = sqlite3.connect(db_path)
     try:
         cursor = connection.cursor()
-        cursor.execute(FREE_ROOMS_SQL, {  # values are sent separately -> no SQL injection
-            "check_in": check_in.isoformat(), "check_out": check_out.isoformat(),
-            "room_type": room_type, "max_price": max_price})
+        cursor.execute(
+            FREE_ROOMS_SQL,
+            {  # values are sent separately -> no SQL injection
+                "check_in": check_in.isoformat(),
+                "check_out": check_out.isoformat(),
+                "room_type": room_type,
+                "max_price": max_price,
+            },
+        )
         return [(int(n), str(t), float(p)) for n, t, p in cursor.fetchall()]
     finally:
         connection.close()

@@ -19,7 +19,9 @@ from hotel_booking.importer.services import run_import
 from hotel_booking.importer.validators import validate_row
 
 WORK = Path(tempfile.mkdtemp(prefix="lab05_"))
-RULES = ValidationConfig(frozenset({"single", "double", "suite"}), frozenset({"free", "booked"}), 0, 99999)
+RULES = ValidationConfig(
+    frozenset({"single", "double", "suite"}), frozenset({"free", "booked"}), 0, 99999
+)
 
 
 def make_csv(path: Path, valid: int, invalid: int) -> Path:
@@ -31,9 +33,11 @@ def make_csv(path: Path, valid: int, invalid: int) -> Path:
             lines.append(f"{i + 1},single,wrong,free,")
         else:
             booked = rng.random() < 0.5
-            lines.append(f"{i + 1},{rng.choice(['single', 'double', 'suite'])},"
-                         f"{rng.randint(900, 7000)},{'booked' if booked else 'free'},"
-                         f"{'Guest' + str(i) if booked else ''}")
+            lines.append(
+                f"{i + 1},{rng.choice(['single', 'double', 'suite'])},"
+                f"{rng.randint(900, 7000)},{'booked' if booked else 'free'},"
+                f"{'Guest' + str(i) if booked else ''}"
+            )
     path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return path
 
@@ -41,8 +45,12 @@ def make_csv(path: Path, valid: int, invalid: int) -> Path:
 def exp1_strict_vs_tolerant() -> None:
     print("== Experiment 1: strict vs tolerant (1000 valid + 10 invalid)")
     csv_path = make_csv(WORK / "rooms_1010.csv", 1000, 10)
-    base = dataclasses.replace(load_config(Path("config.yaml")), input_path=csv_path,
-                               output_path=WORK / "out.json", errors_path=WORK / "err.json")
+    base = dataclasses.replace(
+        load_config(Path("config.yaml")),
+        input_path=csv_path,
+        output_path=WORK / "out.json",
+        errors_path=WORK / "err.json",
+    )
     for skip in (False, True):
         config = dataclasses.replace(base, skip_invalid=skip)
         try:
@@ -55,7 +63,10 @@ def exp1_strict_vs_tolerant() -> None:
 
 def exp2_streaming_vs_eager() -> None:
     print("== Experiment 2: streaming vs eager import")
-    print(f"  {'records':>8} | {'eager s':>7} | {'stream s':>8} | {'eager peak MB':>13} | {'stream peak MB':>14}")
+    print(
+        f"  {'records':>8} | {'eager s':>7} | {'stream s':>8} | "
+        f"{'eager peak MB':>13} | {'stream peak MB':>14}"
+    )
     for n in (10_000, 100_000, 500_000):
         path = make_csv(WORK / f"rooms_{n}.csv", n, 0)
         results = []
@@ -75,8 +86,17 @@ def exp2_streaming_vs_eager() -> None:
 def exp3_chaining() -> None:
     print("== Experiment 3: exception chaining")
     try:
-        validate_row(2, {"room_number": "101", "room_type": "single", "price": "wrong",
-                         "status": "free", "client": ""}, RULES)
+        validate_row(
+            2,
+            {
+                "room_number": "101",
+                "room_type": "single",
+                "price": "wrong",
+                "status": "free",
+                "client": "",
+            },
+            RULES,
+        )
     except RecordValidationError as error:
         print("".join(traceback.format_exception(error, limit=1)).rstrip())
         print("  __cause__ =", repr(error.__cause__))
@@ -96,9 +116,14 @@ def exp4_atomic() -> None:
         export_json(target, broken())
     except RuntimeError as error:
         print("  exception:", error)
-    print("  previous output intact:", target.read_text(encoding="utf-8") == before,
-          "| .tmp exists:", target.with_suffix(".json.tmp").exists(),
-          "| content:", json.loads(target.read_text(encoding="utf-8")))
+    print(
+        "  previous output intact:",
+        target.read_text(encoding="utf-8") == before,
+        "| .tmp exists:",
+        target.with_suffix(".json.tmp").exists(),
+        "| content:",
+        json.loads(target.read_text(encoding="utf-8")),
+    )
 
 
 def exp5_config_errors() -> None:
@@ -115,7 +140,12 @@ def exp5_config_errors() -> None:
     for i, (name, text) in enumerate(cases.items(), 1):
         cfg = WORK / f"config_{i}.yaml"
         if text is not None:
-            cfg.write_text(text.replace("output/", str(WORK / "o") + "/").replace("new_dir/", str(WORK / "new_dir") + "/"), encoding="utf-8")
+            cfg.write_text(
+                text.replace("output/", str(WORK / "o") + "/").replace(
+                    "new_dir/", str(WORK / "new_dir") + "/"
+                ),
+                encoding="utf-8",
+            )
         try:
             stats = run_import(load_config(cfg))
             print(f"  {name:<20}: OK, valid={stats.valid} (directory created automatically)")
@@ -126,6 +156,7 @@ def exp5_config_errors() -> None:
 
 if __name__ == "__main__":
     import logging
+
     logging.disable(logging.CRITICAL)
     exp1_strict_vs_tolerant()
     exp2_streaming_vs_eager()

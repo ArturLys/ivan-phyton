@@ -14,13 +14,15 @@ def lazy_records(path: Path) -> Iterator[RoomRecord]:
     return validate(parse_rows(clean_lines(read_lines(path))))
 
 
-def lazy_summary(path: Path, room_type: str | None = None,
-                 max_price: float | None = None) -> Summary:
+def lazy_summary(
+    path: Path, room_type: str | None = None, max_price: float | None = None
+) -> Summary:
     return aggregate(lazy_filter(lazy_records(path), room_type, max_price))
 
 
-def eager_summary(path: Path, room_type: str | None = None,
-                  max_price: float | None = None) -> Summary:
+def eager_summary(
+    path: Path, room_type: str | None = None, max_price: float | None = None
+) -> Summary:
     """Every stage builds a full list in memory."""
     lines = path.read_text(encoding="utf-8").splitlines()[1:]
     cleaned = [line.strip() for line in lines if line.strip()]

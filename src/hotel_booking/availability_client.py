@@ -29,16 +29,18 @@ class Result:
     error: str | None = None
 
 
-async def fetch_with_retry(client: httpx.AsyncClient, query: Query, retries: int = 3,
-                           backoff: float = 0.2) -> Result:
+async def fetch_with_retry(
+    client: httpx.AsyncClient, query: Query, retries: int = 3, backoff: float = 0.2
+) -> Result:
     """Retry transient failures with exponential backoff: 0.2 s, 0.4 s, 0.8 s ..."""
     params = {"check_in": query.check_in.isoformat(), "check_out": query.check_out.isoformat()}
     for attempt in range(1, retries + 1):
         try:
             response = await client.get(f"/rooms/{query.room_number}/availability", params=params)
             if response.status_code in RETRY_STATUSES:
-                raise httpx.HTTPStatusError("server busy", request=response.request,
-                                            response=response)
+                raise httpx.HTTPStatusError(
+                    "server busy", request=response.request, response=response
+                )
             if response.status_code == 404:
                 return Result(query, None, attempt, "room not found")
             response.raise_for_status()
@@ -50,17 +52,23 @@ async def fetch_with_retry(client: httpx.AsyncClient, query: Query, retries: int
     raise AssertionError("unreachable")
 
 
-async def check_many(base_url: str, queries: list[Query], limit: int = 3,
-                     timeout: float = 2.0, total_timeout: float = 10.0,
-                     transport: httpx.AsyncBaseTransport | None = None) -> list[Result]:
+async def check_many(
+    base_url: str,
+    queries: list[Query],
+    limit: int = 3,
+    timeout: float = 2.0,
+    total_timeout: float = 10.0,
+    transport: httpx.AsyncBaseTransport | None = None,
+) -> list[Result]:
     semaphore = asyncio.Semaphore(limit)  # at most `limit` requests at the same time
 
     async def guarded(client: httpx.AsyncClient, query: Query) -> Result:
         async with semaphore:
             return await fetch_with_retry(client, query)
 
-    async with httpx.AsyncClient(base_url=base_url, timeout=timeout,
-                                 transport=transport) as client:  # one reused client
+    async with httpx.AsyncClient(
+        base_url=base_url, timeout=timeout, transport=transport
+    ) as client:  # one reused client
         tasks = [asyncio.create_task(guarded(client, q)) for q in queries]
         async with asyncio.timeout(total_timeout):  # deadline for the whole batch
             return list(await asyncio.gather(*tasks))
@@ -69,8 +77,11 @@ async def check_many(base_url: str, queries: list[Query], limit: int = 3,
 def demo_queries() -> list[Query]:
     start = date(2026, 12, 20)
     rooms = (101, 102, 201, 202, 301, 999)
-    return [Query(n, start + timedelta(days=d), start + timedelta(days=d + 3))
-            for n in rooms for d in (0, 7)]
+    return [
+        Query(n, start + timedelta(days=d), start + timedelta(days=d + 3))
+        for n in rooms
+        for d in (0, 7)
+    ]
 
 
 async def main_async(base_url: str, limit: int) -> None:
@@ -80,8 +91,10 @@ async def main_async(base_url: str, limit: int) -> None:
     elapsed = time.perf_counter() - began
     for r in results:
         state = {True: "free", False: "BOOKED", None: f"error: {r.error}"}[r.available]
-        print(f"room {r.query.room_number} {r.query.check_in}..{r.query.check_out}: "
-              f"{state} (attempts={r.attempts})")
+        print(
+            f"room {r.query.room_number} {r.query.check_in}..{r.query.check_out}: "
+            f"{state} (attempts={r.attempts})"
+        )
     print(f"{len(queries)} checks, semaphore={limit}, elapsed {elapsed:.3f} s")
 
 

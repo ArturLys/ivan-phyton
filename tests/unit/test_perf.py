@@ -21,8 +21,9 @@ def bookings() -> Bookings:
 
 
 def test_small_known_example() -> None:
-    b = Bookings(room=[1, 1, 1, 2], start=[0, 2, 5, 0], end=[3, 4, 6, 1],
-                 price=[100.0, 100.0, 100.0, 50.0])
+    b = Bookings(
+        room=[1, 1, 1, 2], start=[0, 2, 5, 0], end=[3, 4, 6, 1], price=[100.0, 100.0, 100.0, 50.0]
+    )
     expected = Report(conflicts=1, revenue=650.0, peak_day=0, peak_occupancy=2)
     assert report_baseline(b) == expected == report_numpy(b)
 

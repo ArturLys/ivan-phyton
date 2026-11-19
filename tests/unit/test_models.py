@@ -12,8 +12,9 @@ from hotel_booking.domain.value_objects import DateRange, Money
     ],
     ids=["standard", "suite-with-fee"],
 )
-def test_price_for_stay_is_polymorphic(room: StandardRoom | Suite, stay: DateRange,
-                                       expected: float) -> None:
+def test_price_for_stay_is_polymorphic(
+    room: StandardRoom | Suite, stay: DateRange, expected: float
+) -> None:
     assert float(room.price_for(stay).amount) == pytest.approx(expected)
 
 

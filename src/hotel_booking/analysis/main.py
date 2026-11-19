@@ -15,8 +15,10 @@ def demo() -> None:
     index = pr.build_index(data)
     print("Room 202 via dict index:", index[202])
     print("Free rooms:", [r["number"] for r in pr.free_rooms(data)])
-    print("Free doubles (**kwargs):",
-          [r["number"] for r in pr.filter_rooms(data, type="double", status="free")])
+    print(
+        "Free doubles (**kwargs):",
+        [r["number"] for r in pr.filter_rooms(data, type="double", status="free")],
+    )
     affordable = make_price_filter(1800)
     print("Price <= 1800 (closure):", [r["number"] for r in filter(affordable, data)])
     print("Sorted by price:", [(r["number"], r["price"]) for r in pr.sort_by_price(data)])
@@ -35,14 +37,22 @@ def demo() -> None:
 def benchmark() -> None:
     print(f"\n{'records':>8} | {'list search, us':>15} | {'dict search, us':>15} | ratio")
     for size in (1_000, 10_000, 100_000):
-        data = [{"number": n, "price": 1000.0, "type": "single", "status": "free"}
-                for n in range(1, size + 1)]
+        data = [
+            {"number": n, "price": 1000.0, "type": "single", "status": "free"}
+            for n in range(1, size + 1)
+        ]
         index = pr.build_index(data)
         targets = [random.randint(1, size) for _ in range(200)]
-        t_list = timeit.timeit(lambda: [pr.find_room_linear(data, t) for t in targets],
-                               number=5) / (5 * len(targets)) * 1e6
-        t_dict = timeit.timeit(lambda: [index.get(t) for t in targets],
-                               number=5) / (5 * len(targets)) * 1e6
+        t_list = (
+            timeit.timeit(lambda: [pr.find_room_linear(data, t) for t in targets], number=5)
+            / (5 * len(targets))
+            * 1e6
+        )
+        t_dict = (
+            timeit.timeit(lambda: [index.get(t) for t in targets], number=5)
+            / (5 * len(targets))
+            * 1e6
+        )
         print(f"{size:>8} | {t_list:>15.2f} | {t_dict:>15.3f} | {t_list / t_dict:>6.0f}x")
 
 

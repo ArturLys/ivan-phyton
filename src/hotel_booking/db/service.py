@@ -41,13 +41,19 @@ class HotelDbService:
         except IntegrityError as error:
             raise BookingConflictError(f"Guest {email} already exists") from error
 
-    def available(self, check_in: date, check_out: date, room_type: str | None = None,
-                  max_price: float | None = None) -> list[RoomORM]:
+    def available(
+        self,
+        check_in: date,
+        check_out: date,
+        room_type: str | None = None,
+        max_price: float | None = None,
+    ) -> list[RoomORM]:
         with self.session_factory() as session:
             return RoomRepository(session).available(check_in, check_out, room_type, max_price)
 
-    def list_rooms(self, room_type: str | None = None, max_price: float | None = None
-                   ) -> list[RoomORM]:
+    def list_rooms(
+        self, room_type: str | None = None, max_price: float | None = None
+    ) -> list[RoomORM]:
         with self.session_factory() as session:
             rooms = RoomRepository(session).list_all(room_type)
         return [r for r in rooms if max_price is None or r.price <= max_price]
@@ -71,9 +77,15 @@ class HotelDbService:
             r = ReservationRepository(session).get(reservation_id)
             if r is None:
                 raise NotFoundError(f"Reservation {reservation_id} not found")
-            return {"id": r.id, "room_number": r.room.number, "guest_email": r.guest.email,
-                    "check_in": r.check_in, "check_out": r.check_out, "total": r.total,
-                    "status": r.status}
+            return {
+                "id": r.id,
+                "room_number": r.room.number,
+                "guest_email": r.guest.email,
+                "check_in": r.check_in,
+                "check_out": r.check_out,
+                "total": r.total,
+                "status": r.status,
+            }
 
     def cheapest(self, check_in: date, check_out: date) -> RoomORM | None:
         rooms = self.available(check_in, check_out)
@@ -87,9 +99,12 @@ class HotelDbService:
         room = RoomRepository(session).get_by_number(request.room_number)
         guest = GuestRepository(session).get_by_email(request.guest_email)
         if room is None or guest is None:
-            raise NotFoundError(f"Room {request.room_number} or guest {request.guest_email} not found")
-        reservation = ReservationRepository(session).add(room, guest, request.check_in,
-                                                         request.check_out)
+            raise NotFoundError(
+                f"Room {request.room_number} or guest {request.guest_email} not found"
+            )
+        reservation = ReservationRepository(session).add(
+            room, guest, request.check_in, request.check_out
+        )
         room.status = "booked"
         return reservation
 
@@ -101,7 +116,8 @@ class HotelDbService:
         except IntegrityError as error:  # raised by the trigger -> transaction rolled back
             raise BookingConflictError(
                 f"Room {request.room_number} is already booked for "
-                f"{request.check_in}..{request.check_out}") from error
+                f"{request.check_in}..{request.check_out}"
+            ) from error
 
     def book_many(self, requests: list[BookingRequest]) -> list[int]:
         """Group booking: either all rooms are booked or none (atomicity)."""

@@ -36,7 +36,9 @@ def export_json(path: Path, items: Iterable[dict[str, Any]]) -> int:
         with atomic_write(path) as file:
             file.write("[\n")
             for item in items:
-                file.write(("" if count == 0 else ",\n") + "  " + json.dumps(item, ensure_ascii=False))
+                file.write(
+                    ("" if count == 0 else ",\n") + "  " + json.dumps(item, ensure_ascii=False)
+                )
                 count += 1
             file.write("\n]\n")
     except OSError as error:

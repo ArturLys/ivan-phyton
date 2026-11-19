@@ -13,8 +13,11 @@ class AvailabilityIndex:
         self._cached = lru_cache(maxsize=256)(self._compute)
 
     def _compute(self, version: int, start: int, end: int) -> tuple[int, ...]:
-        return tuple(r for r in self.rooms
-                     if not any(overlaps(s, e, start, end) for s, e in self.bookings[r]))
+        return tuple(
+            r
+            for r in self.rooms
+            if not any(overlaps(s, e, start, end) for s, e in self.bookings[r])
+        )
 
     def free_rooms(self, start: int, end: int) -> tuple[int, ...]:
         return self._cached(self._version, start, end)

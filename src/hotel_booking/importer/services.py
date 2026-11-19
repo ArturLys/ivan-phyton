@@ -39,12 +39,22 @@ class ImportSession:
         logger.info("Session '%s' started", self.name)
         return self
 
-    def __exit__(self, exc_type: type[BaseException] | None, exc: BaseException | None,
-                 tb: TracebackType | None) -> Literal[False]:
+    def __exit__(
+        self,
+        exc_type: type[BaseException] | None,
+        exc: BaseException | None,
+        tb: TracebackType | None,
+    ) -> Literal[False]:
         elapsed = time.perf_counter() - self._start
         if exc is None:
-            logger.info("Session '%s' finished in %.3f s: total=%d valid=%d invalid=%d", self.name,
-                        elapsed, self.stats.total, self.stats.valid, self.stats.invalid)
+            logger.info(
+                "Session '%s' finished in %.3f s: total=%d valid=%d invalid=%d",
+                self.name,
+                elapsed,
+                self.stats.total,
+                self.stats.valid,
+                self.stats.invalid,
+            )
         else:
             logger.error("Session '%s' aborted after %.3f s: %s", self.name, elapsed, exc)
         return False  # do not suppress exceptions

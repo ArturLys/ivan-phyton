@@ -6,9 +6,11 @@ from hotel_booking.domain.models import Guest
 from hotel_booking.domain.protocols import PaymentError
 from hotel_booking.domain.value_objects import Money
 
+DEFAULT_LIMIT = Money.of(50_000)
+
 
 class DemoPaymentGateway:
-    def __init__(self, limit: Money = Money.of(50_000)) -> None:
+    def __init__(self, limit: Money = DEFAULT_LIMIT) -> None:
         self._ids = count(1)
         self.limit = limit
         self.refunded: list[str] = []

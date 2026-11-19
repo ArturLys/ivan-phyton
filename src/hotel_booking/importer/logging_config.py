@@ -9,8 +9,7 @@ def setup_logging(level: str, log_file: Path) -> None:
     root = logging.getLogger()
     root.handlers.clear()
     root.setLevel(level)
-    fmt = logging.Formatter("%(asctime)s %(levelname)-7s %(name)s: %(message)s",
-                            datefmt="%H:%M:%S")
+    fmt = logging.Formatter("%(asctime)s %(levelname)-7s %(name)s: %(message)s", datefmt="%H:%M:%S")
     file_handler = logging.FileHandler(log_file, encoding="utf-8")
     file_handler.setFormatter(fmt)
     console = logging.StreamHandler()

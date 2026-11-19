@@ -10,8 +10,9 @@ def only_status(records: Iterable[RoomRecord], status: str) -> Iterator[RoomReco
     return (r for r in records if r.status == status)  # generator expression
 
 
-def lazy_filter(records: Iterable[RoomRecord], room_type: str | None = None,
-                max_price: float | None = None) -> Iterator[RoomRecord]:
+def lazy_filter(
+    records: Iterable[RoomRecord], room_type: str | None = None, max_price: float | None = None
+) -> Iterator[RoomRecord]:
     for record in records:
         if room_type is not None and record.room_type != room_type:
             continue

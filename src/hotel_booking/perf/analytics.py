@@ -13,9 +13,9 @@ DAYS = 366
 
 @dataclass(frozen=True)
 class Report:
-    conflicts: int         # pairs of bookings of the same room with overlapping dates
-    revenue: float         # sum of price * nights
-    peak_day: int          # day with the highest occupancy
+    conflicts: int  # pairs of bookings of the same room with overlapping dates
+    revenue: float  # sum of price * nights
+    peak_day: int  # day with the highest occupancy
     peak_occupancy: int
 
 
@@ -25,7 +25,7 @@ def overlaps(a_start: int, a_end: int, b_start: int, b_end: int) -> bool:
 
 def group_by_room(b: Bookings) -> dict[int, list[tuple[int, int]]]:
     groups: defaultdict[int, list[tuple[int, int]]] = defaultdict(list)
-    for r, s, e in zip(b.room, b.start, b.end):
+    for r, s, e in zip(b.room, b.start, b.end, strict=True):
         groups[r].append((s, e))
     return groups
 
@@ -49,14 +49,14 @@ def count_conflicts(b: Bookings) -> int:
 
 def daily_occupancy(b: Bookings) -> list[int]:
     occupancy = [0] * DAYS
-    for s, e in zip(b.start, b.end):
+    for s, e in zip(b.start, b.end, strict=True):
         for day in range(s, e):
             occupancy[day] += 1
     return occupancy
 
 
 def total_revenue(b: Bookings) -> float:
-    return sum(p * (e - s) for p, s, e in zip(b.price, b.start, b.end))
+    return sum(p * (e - s) for p, s, e in zip(b.price, b.start, b.end, strict=True))
 
 
 def report_baseline(b: Bookings) -> Report:
@@ -90,6 +90,6 @@ def report_numpy(b: Bookings) -> Report:
     np.add.at(diff, start, 1)
     np.add.at(diff, end, -1)
     occupancy = np.cumsum(diff)[:DAYS]
-    peak = int(occupancy.argmax())
+    peak = int(np.argmax(occupancy))
     revenue = round(float((price * (end - start)).sum()), 2)
     return Report(conflicts, revenue, peak, int(occupancy[peak]))

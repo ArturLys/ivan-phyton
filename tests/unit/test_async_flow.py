@@ -9,8 +9,9 @@ from hotel_booking.domain.value_objects import DateRange
 
 
 @pytest.mark.asyncio
-async def test_async_gateway_confirms_booking(service: BookingService, guest: Guest,
-                                              stay: DateRange) -> None:
+async def test_async_gateway_confirms_booking(
+    service: BookingService, guest: Guest, stay: DateRange
+) -> None:
     gateway = AsyncMock()
     gateway.confirm.return_value = "CONF-77"
     booking, code = await reserve_with_confirmation(service, gateway, 101, guest, stay)
@@ -19,8 +20,9 @@ async def test_async_gateway_confirms_booking(service: BookingService, guest: Gu
 
 
 @pytest.mark.asyncio
-async def test_async_gateway_failure_cancels_booking(service: BookingService, guest: Guest,
-                                                     stay: DateRange) -> None:
+async def test_async_gateway_failure_cancels_booking(
+    service: BookingService, guest: Guest, stay: DateRange
+) -> None:
     gateway = AsyncMock()
     gateway.confirm.side_effect = TimeoutError("channel manager timeout")
     with pytest.raises(TimeoutError):

@@ -18,5 +18,7 @@ class BookingPayload(TypedDict):
 
 def to_domain(payload: BookingPayload) -> tuple[int, Guest, DateRange]:
     guest = Guest(payload["guest_name"], payload["guest_email"])
-    stay = DateRange(date.fromisoformat(payload["check_in"]), date.fromisoformat(payload["check_out"]))
+    stay = DateRange(
+        date.fromisoformat(payload["check_in"]), date.fromisoformat(payload["check_out"])
+    )
     return payload["room_number"], guest, stay

@@ -66,8 +66,10 @@ def first_result_eager(path: Path) -> None:
 
 
 def experiment() -> None:
-    print(f"\n{'records':>8} | {'eager s':>8} | {'lazy s':>7} | {'eager MB':>8} | "
-          f"{'lazy MB':>7} | {'TTFR eager ms':>13} | {'TTFR lazy ms':>12}")
+    print(
+        f"\n{'records':>8} | {'eager s':>8} | {'lazy s':>7} | {'eager MB':>8} | "
+        f"{'lazy MB':>7} | {'TTFR eager ms':>13} | {'TTFR lazy ms':>12}"
+    )
     for n in (10_000, 100_000, 500_000):
         path = generate_csv(DATA / f"rooms_{n}.csv", n)
         assert eager_summary(path) == lazy_summary(path)
@@ -79,8 +81,10 @@ def experiment() -> None:
         start = time.perf_counter()
         first_result_lazy(path)
         f_l = (time.perf_counter() - start) * 1000
-        print(f"{n:>8} | {te:>8.3f} | {tl:>7.3f} | {me:>8.2f} | {ml:>7.3f} | "
-              f"{f_e:>13.1f} | {f_l:>12.3f}")
+        print(
+            f"{n:>8} | {te:>8.3f} | {tl:>7.3f} | {me:>8.2f} | {ml:>7.3f} | "
+            f"{f_e:>13.1f} | {f_l:>12.3f}"
+        )
 
 
 if __name__ == "__main__":

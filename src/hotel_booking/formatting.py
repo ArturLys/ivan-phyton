@@ -6,8 +6,7 @@ from hotel_booking.models import Room
 def format_room(room: Room) -> str:
     guest = room.guest or "-"
     return (
-        f"{room.number:>5} | {room.room_type:<7} | {room.price:>8.2f} | "
-        f"{room.status:<6} | {guest}"
+        f"{room.number:>5} | {room.room_type:<7} | {room.price:>8.2f} | {room.status:<6} | {guest}"
     )
 
 

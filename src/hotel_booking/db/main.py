@@ -8,8 +8,13 @@ from hotel_booking.db.database import database_url, make_engine, make_session_fa
 from hotel_booking.db.dbapi import free_rooms
 from hotel_booking.db.service import BookingConflictError, BookingRequest, HotelDbService
 
-ROOMS = [(101, "single", 1200), (102, "single", 1150), (201, "double", 1800),
-         (202, "double", 1950), (301, "suite", 4200)]
+ROOMS = [
+    (101, "single", 1200),
+    (102, "single", 1150),
+    (201, "double", 1800),
+    (202, "double", 1950),
+    (301, "suite", 4200),
+]
 
 
 def main() -> None:
@@ -26,12 +31,18 @@ def main() -> None:
     first = service.book(BookingRequest(301, "olena@example.com", ci, co))
     print("Booked reservation id:", first)
     try:
-        service.book(BookingRequest(301, "taras@example.com", date(2026, 12, 22), date(2026, 12, 24)))
+        service.book(
+            BookingRequest(301, "taras@example.com", date(2026, 12, 22), date(2026, 12, 24))
+        )
     except BookingConflictError as error:
         print("Conflict -> rollback:", error, "| cause:", type(error.__cause__).__name__)
     try:
-        service.book_many([BookingRequest(101, "taras@example.com", ci, co),
-                           BookingRequest(301, "taras@example.com", ci, co)])
+        service.book_many(
+            [
+                BookingRequest(101, "taras@example.com", ci, co),
+                BookingRequest(301, "taras@example.com", ci, co),
+            ]
+        )
     except BookingConflictError as error:
         print("Group booking:", error)
     print("Room 101 still free:", any(r.number == 101 for r in service.available(ci, co)))

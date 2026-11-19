@@ -29,9 +29,7 @@ def free_rooms(rooms: list[Record]) -> list[Record]:
 def filter_rooms(rooms: list[Record], **criteria: Any) -> list[Record]:
     """**kwargs: filter_rooms(rooms, type="double", status="free")."""
     return [
-        room
-        for room in rooms
-        if all(room.get(key) == value for key, value in criteria.items())
+        room for room in rooms if all(room.get(key) == value for key, value in criteria.items())
     ]
 
 

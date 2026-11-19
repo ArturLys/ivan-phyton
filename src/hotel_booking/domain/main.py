@@ -5,7 +5,7 @@ from datetime import date
 from hotel_booking.domain.adapters import ConsoleNotifier, DemoPaymentGateway
 from hotel_booking.domain.dto import BookingPayload
 from hotel_booking.domain.models import Booking, Guest, Hotel, Room, StandardRoom, Suite
-from hotel_booking.domain.protocols import PaymentGateway, PaymentError
+from hotel_booking.domain.protocols import PaymentError, PaymentGateway
 from hotel_booking.domain.repositories import InMemoryRepository
 from hotel_booking.domain.services import BookingError, BookingService
 from hotel_booking.domain.value_objects import DateRange, Money
@@ -20,12 +20,16 @@ def build_service() -> BookingService:
         Suite(301, Money.of(4200), service_fee=Money.of(600)),
     ):
         rooms.add(room)
-    return BookingService(rooms, InMemoryRepository[Booking](), DemoPaymentGateway(),
-                          ConsoleNotifier())
+    return BookingService(
+        rooms, InMemoryRepository[Booking](), DemoPaymentGateway(), ConsoleNotifier()
+    )
 
 
 def main() -> None:
-    hotel = Hotel("Lviv Central", [StandardRoom(101, Money.of(1200)), Suite(301, Money.of(4200), Money.of(600))])
+    hotel = Hotel(
+        "Lviv Central",
+        [StandardRoom(101, Money.of(1200)), Suite(301, Money.of(4200), Money.of(600))],
+    )
     print(hotel, "| len:", len(hotel), "| 301 in hotel:", 301 in hotel, "| rooms:", list(hotel))
     service = build_service()
     print("DemoPaymentGateway is PaymentGateway:", isinstance(DemoPaymentGateway(), PaymentGateway))
@@ -37,13 +41,20 @@ def main() -> None:
     guest = Guest("Olena Kovalenko", "olena@example.com")
     booking = service.reserve(301, guest, stay)
     print(f"Booked #{booking.id}: {booking.room!r}, total = {booking.total}")
-    payload: BookingPayload = {"room_number": 101, "guest_name": "Taras Melnyk",
-                               "guest_email": "taras@example.com",
-                               "check_in": "2026-12-21", "check_out": "2026-12-22"}
+    payload: BookingPayload = {
+        "room_number": 101,
+        "guest_name": "Taras Melnyk",
+        "guest_email": "taras@example.com",
+        "check_in": "2026-12-21",
+        "check_out": "2026-12-22",
+    }
     print("From TypedDict:", service.reserve_from_payload(payload).total)
     try:
-        service.reserve(301, Guest("Iryna", "iryna@example.com"),
-                        DateRange(date(2026, 12, 22), date(2026, 12, 24)))
+        service.reserve(
+            301,
+            Guest("Iryna", "iryna@example.com"),
+            DateRange(date(2026, 12, 22), date(2026, 12, 24)),
+        )
     except BookingError as error:
         print("BookingError:", error)
     print("Available after booking:", [r.number for r in service.find_available(stay)])

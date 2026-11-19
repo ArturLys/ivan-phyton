@@ -19,9 +19,15 @@ def test_reservation_flow_with_real_adapters(capsys: pytest.CaptureFixture[str])
     service = build_service()
     stay = DateRange(date(2027, 1, 10), date(2027, 1, 12))
     guest = Guest("Taras", "taras@example.com")
-    booking = service.reserve_from_payload({
-        "room_number": 301, "guest_name": "Taras", "guest_email": "taras@example.com",
-        "check_in": "2027-01-10", "check_out": "2027-01-12"})
+    booking = service.reserve_from_payload(
+        {
+            "room_number": 301,
+            "guest_name": "Taras",
+            "guest_email": "taras@example.com",
+            "check_in": "2027-01-10",
+            "check_out": "2027-01-12",
+        }
+    )
     assert booking.total == Money.of(9600)
     with pytest.raises(BookingError):
         service.reserve(301, guest, stay)

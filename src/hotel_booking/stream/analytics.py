@@ -39,4 +39,6 @@ def running_revenue(prices: Iterable[float]) -> list[float]:
 def count_by_type_sorted(records: list[RoomRecord]) -> dict[str, int]:
     """itertools.groupby requires data sorted by the same key."""
     ordered = sorted(records, key=lambda r: r.room_type)
-    return {key: sum(1 for _ in group) for key, group in groupby(ordered, key=lambda r: r.room_type)}
+    return {
+        key: sum(1 for _ in group) for key, group in groupby(ordered, key=lambda r: r.room_type)
+    }

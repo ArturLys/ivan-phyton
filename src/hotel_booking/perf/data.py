@@ -7,8 +7,8 @@ from dataclasses import dataclass
 @dataclass(frozen=True)
 class Bookings:
     room: list[int]
-    start: list[int]   # check-in day
-    end: list[int]     # check-out day (exclusive)
+    start: list[int]  # check-in day
+    end: list[int]  # check-out day (exclusive)
     price: list[float]  # price per night
 
     def __len__(self) -> int:

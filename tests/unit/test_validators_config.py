@@ -7,10 +7,16 @@ from hotel_booking.importer.config import ValidationConfig, config_path_from_env
 from hotel_booking.importer.exceptions import ConfigurationError, RecordValidationError
 from hotel_booking.importer.validators import RoomDTO, validate_row
 
-RULES = ValidationConfig(frozenset({"single", "double", "suite"}),
-                         frozenset({"free", "booked"}), 0.0, 9999)
-GOOD = {"room_number": "101", "room_type": "Single", "price": "1200.5", "status": "free",
-        "client": ""}
+RULES = ValidationConfig(
+    frozenset({"single", "double", "suite"}), frozenset({"free", "booked"}), 0.0, 9999
+)
+GOOD = {
+    "room_number": "101",
+    "room_type": "Single",
+    "price": "1200.5",
+    "status": "free",
+    "client": "",
+}
 
 
 def test_valid_row_is_normalised() -> None:
@@ -19,8 +25,15 @@ def test_valid_row_is_normalised() -> None:
 
 @pytest.mark.parametrize(
     ("field", "value"),
-    [("room_number", "x1"), ("room_number", "0"), ("room_number", "10000"),
-     ("room_type", "villa"), ("price", "abc"), ("price", "-0.01"), ("status", "reserved")],
+    [
+        ("room_number", "x1"),
+        ("room_number", "0"),
+        ("room_number", "10000"),
+        ("room_type", "villa"),
+        ("price", "abc"),
+        ("price", "-0.01"),
+        ("status", "reserved"),
+    ],
 )
 def test_invalid_field_raises_record_validation_error(field: str, value: str) -> None:
     with pytest.raises(RecordValidationError) as exc_info:
@@ -46,13 +59,16 @@ def test_config_allowed_statuses_from_yaml(make_config: Callable[..., Path]) -> 
 
 @pytest.mark.parametrize(
     ("old", "new", "message"),
-    [("min_price: 0", "min_price: -1", "min_price"),
-     ("statuses: [free, booked]", "statuses: [free, lost]", "Allowed statuses"),
-     ("max_room_number: 9999", "max_room_number: many", "Wrong value"),
-     ("level: INFO", "level: LOUD", "log level")],
+    [
+        ("min_price: 0", "min_price: -1", "min_price"),
+        ("statuses: [free, booked]", "statuses: [free, lost]", "Allowed statuses"),
+        ("max_room_number: 9999", "max_room_number: many", "Wrong value"),
+        ("level: INFO", "level: LOUD", "log level"),
+    ],
 )
-def test_invalid_configuration_values(make_config: Callable[..., Path], old: str, new: str,
-                                      message: str) -> None:
+def test_invalid_configuration_values(
+    make_config: Callable[..., Path], old: str, new: str, message: str
+) -> None:
     cfg = make_config("")
     cfg.write_text(cfg.read_text(encoding="utf-8").replace(old, new), encoding="utf-8")
     with pytest.raises(ConfigurationError, match=message):

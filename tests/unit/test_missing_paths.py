@@ -32,7 +32,8 @@ def test_repository_rejects_duplicate_id_and_removes() -> None:
 
 def test_reader_rejects_non_utf8_file(tmp_path: Path) -> None:
     path = tmp_path / "cp1251.csv"
-    path.write_bytes("room_number,room_type,price,status,client\n1,single,1,free,Олена\n"
-                     .encode("cp1251"))
+    path.write_bytes(
+        "room_number,room_type,price,status,client\n1,single,1,free,Олена\n".encode("cp1251")
+    )
     with pytest.raises(DataSourceError, match="UTF-8"):
         list(stream_rows(path))

@@ -40,8 +40,7 @@ def test_grouping_filtering_and_aggregation(capsys: pytest.CaptureFixture[str]) 
 
 def test_request_queue_is_fifo() -> None:
     log = pr.process_requests(copy.deepcopy(rooms), booking_requests)
-    assert log == ["Andrii: room 101 booked", "Maria: room 202 booked",
-                   "Petro: room 101 rejected"]
+    assert log == ["Andrii: room 101 booked", "Maria: room 202 booked", "Petro: room 101 rejected"]
 
 
 def test_own_iterator_is_one_shot_but_iterable_is_reusable() -> None:
@@ -54,8 +53,13 @@ def test_own_iterator_is_one_shot_but_iterable_is_reusable() -> None:
 
 def test_stream_stages() -> None:
     rejected = Rejected()
-    lines = ["1,single,1000,free,", " ", "2,suite,5000,booked,Olena", "3,suite,-1,free,",
-             "bad line"]
+    lines = [
+        "1,single,1000,free,",
+        " ",
+        "2,suite,5000,booked,Olena",
+        "3,suite,-1,free,",
+        "bad line",
+    ]
     records = list(validate(parse_rows(clean_lines(iter(lines))), rejected))
     assert [r.room_number for r in records] == [1, 2] and rejected.count == 2
     assert [r.room_number for r in only_status(records, "booked")] == [2]
@@ -73,4 +77,5 @@ def test_read_many_chains_files(tmp_path: Path) -> None:
     lines = list(read_many([tmp_path / "a.csv", tmp_path / "b.csv"]))
     assert len(lines) == 2
     assert RoomRecord(1, "single", 1.0, "free", "") == next(
-        validate(parse_rows(clean_lines(iter(lines)))))
+        validate(parse_rows(clean_lines(iter(lines))))
+    )

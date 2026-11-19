@@ -2,7 +2,7 @@
 
 import threading
 import time
-from concurrent.futures import Executor, ProcessPoolExecutor, ThreadPoolExecutor
+from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 
 from hotel_booking.perf.analytics import (
     DAYS,
@@ -24,7 +24,11 @@ def _split(items: list[list[tuple[int, int]]], parts: int) -> list[list[list[tup
     return [items[i::parts] for i in range(parts)]
 
 
-def report_with_executor(b: Bookings, executor_cls: type[Executor], workers: int) -> Report:
+def report_with_executor(
+    b: Bookings,
+    executor_cls: type[ThreadPoolExecutor] | type[ProcessPoolExecutor],
+    workers: int,
+) -> Report:
     chunks = _split(list(group_by_room(b).values()), workers)
     with executor_cls(max_workers=workers) as executor:
         conflicts = sum(executor.map(_conflicts_chunk, chunks))
@@ -66,11 +70,11 @@ class NightsCounter:
 
     def add(self, nights: int) -> None:
         if self._lock is None:
-            current = self.value      # read
-            time.sleep(0)             # thread switch between read and write
+            current = self.value  # read
+            time.sleep(0)  # thread switch between read and write
             self.value = current + nights  # write -> lost update
         else:
-            with self._lock:          # critical section
+            with self._lock:  # critical section
                 current = self.value
                 time.sleep(0)
                 self.value = current + nights

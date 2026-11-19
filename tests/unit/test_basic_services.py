@@ -19,12 +19,16 @@ from hotel_booking.services import (
 
 @pytest.mark.parametrize(
     ("number", "room_type", "price", "message"),
-    [(0, "single", 100, "positive"), (1, "villa", 100, "Unknown room type"),
-     (1, "single", 0, "greater than zero")],
+    [
+        (0, "single", 100, "positive"),
+        (1, "villa", 100, "Unknown room type"),
+        (1, "single", 0, "greater than zero"),
+    ],
     ids=["number-zero", "bad-type", "price-zero"],
 )
-def test_create_room_rejects_invalid_values(number: int, room_type: str, price: float,
-                                            message: str) -> None:
+def test_create_room_rejects_invalid_values(
+    number: int, room_type: str, price: float, message: str
+) -> None:
     with pytest.raises(BookingError, match=message):
         create_room(number, room_type, price)
 
@@ -71,8 +75,9 @@ def test_cheapest_is_none_when_hotel_is_full() -> None:
     assert cheapest_available(rooms) is None
 
 
-@pytest.mark.parametrize(("price", "category"),
-                         [(1499.99, "budget"), (1500, "standard"), (2999.99, "standard"),
-                          (3000, "premium")])
+@pytest.mark.parametrize(
+    ("price", "category"),
+    [(1499.99, "budget"), (1500, "standard"), (2999.99, "standard"), (3000, "premium")],
+)
 def test_price_category_boundaries(price: float, category: str) -> None:
     assert price_category(price) == category

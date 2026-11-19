@@ -50,13 +50,15 @@ def test_wrong_header_is_reported(make_config: Callable[..., Path]) -> None:
         run_import(load_config(make_config("a,b\n1,2\n")))
 
 
-def test_cli_exit_codes(make_config: Callable[..., Path], tmp_path: Path,
-                        capsys: pytest.CaptureFixture[str]) -> None:
+def test_cli_exit_codes(
+    make_config: Callable[..., Path], tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
     cfg = make_config(CSV)
     assert importer_main(["--config", str(cfg)]) == 0
     assert "valid: 3" in capsys.readouterr().out
     assert importer_main(["--config", str(cfg), "--strict"]) == 1
     assert importer_main(["--config", str(tmp_path / "none.yaml")]) == 2
-    cfg.write_text(cfg.read_text(encoding="utf-8").replace("rooms.csv", "missing.csv"),
-                   encoding="utf-8")
+    cfg.write_text(
+        cfg.read_text(encoding="utf-8").replace("rooms.csv", "missing.csv"), encoding="utf-8"
+    )
     assert importer_main(["--config", str(cfg)]) == 3

@@ -3,8 +3,8 @@
 from datetime import date, datetime
 
 from sqlalchemy import (
-    CheckConstraint,
     DDL,
+    CheckConstraint,
     Date,
     DateTime,
     ForeignKey,
@@ -32,7 +32,8 @@ class RoomORM(Base):
     status: Mapped[str] = mapped_column(String(10), default="free")
 
     reservations: Mapped[list["ReservationORM"]] = relationship(
-        back_populates="room", cascade="all, delete-orphan")
+        back_populates="room", cascade="all, delete-orphan"
+    )
 
     def __repr__(self) -> str:
         return f"Room({self.number}, {self.room_type}, {self.price:.2f}, {self.status})"
@@ -69,8 +70,10 @@ class ReservationORM(Base):
     guest: Mapped[GuestORM] = relationship(back_populates="reservations")
 
     def __repr__(self) -> str:
-        return (f"Reservation(#{self.id}, room={self.room.number}, {self.check_in}..{self.check_out}, "
-                f"{self.status})")
+        return (
+            f"Reservation(#{self.id}, room={self.room.number}, {self.check_in}..{self.check_out}, "
+            f"{self.status})"
+        )
 
 
 # Database-level guarantee: the same room cannot be booked twice for overlapping dates.
@@ -85,5 +88,8 @@ WHEN NEW.status = 'active' AND EXISTS (
 BEGIN
     SELECT RAISE(ABORT, 'room is already booked for these dates');
 END
-""")
-event.listen(ReservationORM.__table__, "after_create", NO_OVERLAP_TRIGGER.execute_if(dialect="sqlite"))
+"""
+)
+event.listen(
+    ReservationORM.__table__, "after_create", NO_OVERLAP_TRIGGER.execute_if(dialect="sqlite")
+)

@@ -58,7 +58,9 @@ class MarkdownFormatter:
 
 
 class Report:
-    def __init__(self, validator: PositivePrice, formatter: CsvFormatter | MarkdownFormatter) -> None:
+    def __init__(
+        self, validator: PositivePrice, formatter: CsvFormatter | MarkdownFormatter
+    ) -> None:
         self.validator, self.formatter = validator, formatter
 
     def build(self, rows: list[tuple[int, float]]) -> str:
@@ -74,5 +76,10 @@ if __name__ == "__main__":
     fake.charge.assert_called_once()
     rows = [(101, 1200.0), (102, -1.0), (301, 4200.0)]
     print("Inheritance CSV:", CsvReport().build(rows).replace("\n", " ; "))
-    print("Composition CSV:", Report(PositivePrice(), CsvFormatter()).build(rows).replace("\n", " ; "))
-    print("Composition MD :", Report(PositivePrice(), MarkdownFormatter()).build(rows).replace("\n", " ; "))
+    print(
+        "Composition CSV:", Report(PositivePrice(), CsvFormatter()).build(rows).replace("\n", " ; ")
+    )
+    print(
+        "Composition MD :",
+        Report(PositivePrice(), MarkdownFormatter()).build(rows).replace("\n", " ; "),
+    )

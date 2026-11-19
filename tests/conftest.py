@@ -70,11 +70,17 @@ def make_config(tmp_path: Path) -> Iterator[object]:
         csv_path = tmp_path / "rooms.csv"
         csv_path.write_text(csv_text, encoding="utf-8")
         cfg = tmp_path / "config.yaml"
-        cfg.write_text(CONFIG_TEMPLATE.format(
-            input=csv_path.as_posix(), output=(tmp_path / "out" / "rooms.json").as_posix(),
-            errors=(tmp_path / "out" / "errors.json").as_posix(), statuses=statuses,
-            skip=str(skip_invalid).lower(), log=(tmp_path / "import.log").as_posix()),
-            encoding="utf-8")
+        cfg.write_text(
+            CONFIG_TEMPLATE.format(
+                input=csv_path.as_posix(),
+                output=(tmp_path / "out" / "rooms.json").as_posix(),
+                errors=(tmp_path / "out" / "errors.json").as_posix(),
+                statuses=statuses,
+                skip=str(skip_invalid).lower(),
+                log=(tmp_path / "import.log").as_posix(),
+            ),
+            encoding="utf-8",
+        )
         return cfg
 
     yield factory

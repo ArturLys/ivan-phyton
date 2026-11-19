@@ -45,8 +45,11 @@ def factory(engine: Engine) -> sessionmaker[Session]:
 @pytest.fixture
 def service(factory: sessionmaker[Session]) -> HotelDbService:
     service = HotelDbService(factory)
-    for number, room_type, price in [(101, "single", 1200), (102, "single", 1150),
-                                     (301, "suite", 4200)]:
+    for number, room_type, price in [
+        (101, "single", 1200),
+        (102, "single", 1150),
+        (301, "suite", 4200),
+    ]:
         service.add_room(number, room_type, price)
     service.register_guest("Olena", "olena@example.com")
     service.register_guest("Taras", "taras@example.com")
@@ -58,7 +61,11 @@ def test_create_and_read_room(factory: sessionmaker[Session]) -> None:
         RoomRepository(session).add(201, "double", 1800)
     with factory() as session:
         room = RoomRepository(session).get_by_number(201)
-        assert room is not None and (room.room_type, room.price, room.status) == ("double", 1800, "free")
+        assert room is not None and (room.room_type, room.price, room.status) == (
+            "double",
+            1800,
+            "free",
+        )
 
 
 def test_update_and_delete(service: HotelDbService, factory: sessionmaker[Session]) -> None:
@@ -76,9 +83,8 @@ def test_update_and_delete(service: HotelDbService, factory: sessionmaker[Sessio
 def test_guest_crud_and_unique_email(factory: sessionmaker[Session]) -> None:
     with factory.begin() as session:
         GuestRepository(session).add("Iryna", "iryna@example.com")
-    with pytest.raises(IntegrityError):
-        with factory.begin() as session:
-            GuestRepository(session).add("Copy", "iryna@example.com")
+    with pytest.raises(IntegrityError), factory.begin() as session:
+        GuestRepository(session).add("Copy", "iryna@example.com")
     with factory.begin() as session:
         repo = GuestRepository(session)
         assert [g.name for g in repo.list_all()] == ["Iryna"]
@@ -86,9 +92,8 @@ def test_guest_crud_and_unique_email(factory: sessionmaker[Session]) -> None:
 
 
 def test_check_constraint_rejects_negative_price(factory: sessionmaker[Session]) -> None:
-    with pytest.raises(IntegrityError):
-        with factory.begin() as session:
-            RoomRepository(session).add(999, "single", -5)
+    with pytest.raises(IntegrityError), factory.begin() as session:
+        RoomRepository(session).add(999, "single", -5)
 
 
 def test_availability_filters(service: HotelDbService) -> None:
@@ -106,33 +111,49 @@ def test_booking_and_cancel_change_availability(service: HotelDbService) -> None
         service.cancel(rid)
 
 
-def test_conflicting_booking_is_rolled_back(service: HotelDbService,
-                                            factory: sessionmaker[Session]) -> None:
+def test_conflicting_booking_is_rolled_back(
+    service: HotelDbService, factory: sessionmaker[Session]
+) -> None:
     service.book(BookingRequest(301, "olena@example.com", CI, CO))
     with pytest.raises(BookingConflictError) as exc_info:
-        service.book(BookingRequest(301, "taras@example.com", date(2026, 12, 21), date(2026, 12, 22)))
+        service.book(
+            BookingRequest(301, "taras@example.com", date(2026, 12, 21), date(2026, 12, 22))
+        )
     assert isinstance(exc_info.value.__cause__, IntegrityError)
     with factory() as session:
         assert len(session.scalars(select(ReservationORM)).all()) == 1
 
 
-def test_group_booking_rollback_keeps_database_unchanged(service: HotelDbService,
-                                                         factory: sessionmaker[Session]) -> None:
+def test_group_booking_rollback_keeps_database_unchanged(
+    service: HotelDbService, factory: sessionmaker[Session]
+) -> None:
     service.book(BookingRequest(301, "olena@example.com", CI, CO))
     with pytest.raises(BookingConflictError):
-        service.book_many([BookingRequest(101, "taras@example.com", CI, CO),
-                           BookingRequest(301, "taras@example.com", CI, CO)])
+        service.book_many(
+            [
+                BookingRequest(101, "taras@example.com", CI, CO),
+                BookingRequest(301, "taras@example.com", CI, CO),
+            ]
+        )
     with factory() as session:
         room_101 = session.scalar(select(RoomORM).where(RoomORM.number == 101))
         assert room_101 is not None and room_101.status == "free"
-        assert session.scalar(select(GuestORM).where(GuestORM.email == "taras@example.com")
-                              ).reservations == []  # type: ignore[union-attr]
+        assert (
+            session.scalar(
+                select(GuestORM).where(GuestORM.email == "taras@example.com")
+            ).reservations
+            == []
+        )  # type: ignore[union-attr]
 
 
 def test_unknown_guest_rolls_back(service: HotelDbService) -> None:
     with pytest.raises(NotFoundError):
-        service.book_many([BookingRequest(101, "olena@example.com", CI, CO),
-                           BookingRequest(102, "ghost@example.com", CI, CO)])
+        service.book_many(
+            [
+                BookingRequest(101, "olena@example.com", CI, CO),
+                BookingRequest(102, "ghost@example.com", CI, CO),
+            ]
+        )
     assert 101 in [r.number for r in service.available(CI, CO)]
 
 

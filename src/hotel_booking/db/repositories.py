@@ -40,11 +40,21 @@ class RoomRepository:
         self.session.delete(room)
         return True
 
-    def available(self, check_in: date, check_out: date, room_type: str | None = None,
-                  max_price: float | None = None) -> list[RoomORM]:
-        busy = exists().where(and_(
-            ReservationORM.room_id == RoomORM.id, ReservationORM.status == "active",
-            ReservationORM.check_in < check_out, check_in < ReservationORM.check_out))
+    def available(
+        self,
+        check_in: date,
+        check_out: date,
+        room_type: str | None = None,
+        max_price: float | None = None,
+    ) -> list[RoomORM]:
+        busy = exists().where(
+            and_(
+                ReservationORM.room_id == RoomORM.id,
+                ReservationORM.status == "active",
+                ReservationORM.check_in < check_out,
+                check_in < ReservationORM.check_out,
+            )
+        )
         query = select(RoomORM).where(~busy).order_by(RoomORM.price, RoomORM.number)
         if room_type:
             query = query.where(RoomORM.room_type == room_type)
@@ -90,10 +100,17 @@ class ReservationRepository:
     def __init__(self, session: Session) -> None:
         self.session = session
 
-    def add(self, room: RoomORM, guest: GuestORM, check_in: date, check_out: date) -> ReservationORM:
+    def add(
+        self, room: RoomORM, guest: GuestORM, check_in: date, check_out: date
+    ) -> ReservationORM:
         nights = (check_out - check_in).days
-        reservation = ReservationORM(room=room, guest=guest, check_in=check_in,
-                                     check_out=check_out, total=room.price * nights)
+        reservation = ReservationORM(
+            room=room,
+            guest=guest,
+            check_in=check_in,
+            check_out=check_out,
+            total=room.price * nights,
+        )
         self.session.add(reservation)
         self.session.flush()  # the overlap trigger fires here
         return reservation
@@ -108,13 +125,19 @@ class ReservationRepository:
         return list(self.session.scalars(query))
 
     def revenue(self) -> float:
-        total = self.session.scalar(select(func.coalesce(func.sum(ReservationORM.total), 0))
-                                    .where(ReservationORM.status == "active"))
+        total = self.session.scalar(
+            select(func.coalesce(func.sum(ReservationORM.total), 0)).where(
+                ReservationORM.status == "active"
+            )
+        )
         return float(total or 0)
 
     def stats_by_room_type(self) -> list[tuple[str, int, float]]:
         rows = self.session.execute(
             select(RoomORM.room_type, func.count(ReservationORM.id), func.sum(ReservationORM.total))
-            .join(ReservationORM.room).where(ReservationORM.status == "active")
-            .group_by(RoomORM.room_type).order_by(RoomORM.room_type))
+            .join(ReservationORM.room)
+            .where(ReservationORM.status == "active")
+            .group_by(RoomORM.room_type)
+            .order_by(RoomORM.room_type)
+        )
         return [(t, int(c), float(s)) for t, c, s in rows]
