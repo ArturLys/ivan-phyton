@@ -1,0 +1,13 @@
+room_number,room_type,price,status,client
+101,single,1200,free,
+102,single,1150,booked,Olena Kovalenko
+103,single,1250.50,free,
+201,double,1800,booked,Taras Melnyk
+202,double,abc,free,
+203,Double,1700,free,
+204,penthouse,9000,free,
+301,suite,4200,booked,
+302,suite,4600,booked,Iryna Bondar
+303,suite,-50,free,
+x12,single,1000,free,
+401,suite,5200,reserved,Petro

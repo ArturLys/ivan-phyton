@@ -30,3 +30,4 @@ output/
 
 # generated datasets
 data/rooms_*.csv
+!data/rooms_import.csv
