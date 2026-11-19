@@ -1,14 +1,21 @@
 [build-system]
-requires = ["setuptools>=70"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "hotel-booking"
-version = "0.9.0"
-description = "Hotel booking system - laboratory work for Professional Python (variant 8)"
+version = "1.0.0"
+description = "Hotel booking system: rooms, guests, reservations, REST API (Professional Python, variant 8)"
 readme = "README.md"
 requires-python = ">=3.11"
+license = "MIT"
 authors = [{ name = "Germanovych I. I." }]
+keywords = ["hotel", "booking", "fastapi", "sqlalchemy"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Framework :: FastAPI",
+    "Operating System :: OS Independent",
+]
 dependencies = [
     "pyyaml>=6.0",
     "sqlalchemy>=2.0",
@@ -17,16 +24,18 @@ dependencies = [
     "uvicorn>=0.29",
     "httpx>=0.27",
     "pydantic[email]>=2.6",
+    "pydantic-settings>=2.2",
     "numpy>=1.26",
 ]
 
 [project.optional-dependencies]
 test = ["pytest>=8.0", "pytest-cov>=5.0", "pytest-asyncio>=0.23"]
-dev = ["mypy>=1.10", "types-PyYAML", "matplotlib>=3.8"]
-
+dev = ["mypy>=1.10", "types-PyYAML", "ruff>=0.5", "build>=1.2", "matplotlib>=3.8"]
 
 [project.scripts]
 hotel-booking = "hotel_booking.main:main"
+hotel-booking-api = "hotel_booking.api:run"
+hotel-booking-import = "hotel_booking.importer.main:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
@@ -34,9 +43,25 @@ where = ["src"]
 [tool.setuptools.package-data]
 hotel_booking = ["py.typed"]
 
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+extend-exclude = ["migrations/versions"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# lambdas in benchmark loops are called inside the same iteration (no late binding)
+"benchmarks/*" = ["B023"]
+"experiments/*" = ["B023"]
+"src/hotel_booking/*/main.py" = ["B023"]
+
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
+strict = true
+plugins = ["pydantic.mypy"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
