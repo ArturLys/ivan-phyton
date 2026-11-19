@@ -1,7 +1,6 @@
 """Lab 4: DI vs hard-coded dependency; inheritance vs composition."""
 
 from abc import ABC, abstractmethod
-
 from unittest.mock import Mock
 
 from hotel_booking.domain.adapters import DemoPaymentGateway
@@ -77,4 +76,3 @@ if __name__ == "__main__":
     print("Inheritance CSV:", CsvReport().build(rows).replace("\n", " ; "))
     print("Composition CSV:", Report(PositivePrice(), CsvFormatter()).build(rows).replace("\n", " ; "))
     print("Composition MD :", Report(PositivePrice(), MarkdownFormatter()).build(rows).replace("\n", " ; "))
-
