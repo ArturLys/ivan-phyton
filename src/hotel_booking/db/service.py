@@ -35,13 +35,45 @@ class HotelDbService:
             return RoomRepository(session).add(number, room_type, price)
 
     def register_guest(self, name: str, email: str, phone: str | None = None) -> int:
-        with self.session_factory.begin() as session:
-            return GuestRepository(session).add(name, email, phone).id
+        try:
+            with self.session_factory.begin() as session:
+                return GuestRepository(session).add(name, email, phone).id
+        except IntegrityError as error:
+            raise BookingConflictError(f"Guest {email} already exists") from error
 
     def available(self, check_in: date, check_out: date, room_type: str | None = None,
                   max_price: float | None = None) -> list[RoomORM]:
         with self.session_factory() as session:
             return RoomRepository(session).available(check_in, check_out, room_type, max_price)
+
+    def list_rooms(self, room_type: str | None = None, max_price: float | None = None
+                   ) -> list[RoomORM]:
+        with self.session_factory() as session:
+            rooms = RoomRepository(session).list_all(room_type)
+        return [r for r in rooms if max_price is None or r.price <= max_price]
+
+    def update_price(self, number: int, price: float) -> RoomORM:
+        with self.session_factory.begin() as session:
+            room = RoomRepository(session).update_price(number, price)
+            if room is None:
+                raise NotFoundError(f"Room {number} not found")
+            return room
+
+    def is_available(self, number: int, check_in: date, check_out: date) -> bool:
+        with self.session_factory() as session:
+            if RoomRepository(session).get_by_number(number) is None:
+                raise NotFoundError(f"Room {number} not found")
+            rooms = RoomRepository(session).available(check_in, check_out)
+            return any(r.number == number for r in rooms)
+
+    def get_reservation(self, reservation_id: int) -> dict[str, object]:
+        with self.session_factory() as session:
+            r = ReservationRepository(session).get(reservation_id)
+            if r is None:
+                raise NotFoundError(f"Reservation {reservation_id} not found")
+            return {"id": r.id, "room_number": r.room.number, "guest_email": r.guest.email,
+                    "check_in": r.check_in, "check_out": r.check_out, "total": r.total,
+                    "status": r.status}
 
     def cheapest(self, check_in: date, check_out: date) -> RoomORM | None:
         rooms = self.available(check_in, check_out)
