@@ -154,13 +154,10 @@ def charts(table: list[dict[str, object]], workers_rows: list[dict[str, float]])
         xs = [r["size"] for r in rows]
         ys = [r["mean"] for r in rows]
         ax.plot(xs, ys, marker="o", markersize=5, linewidth=2, color=color, label=name)
-        ax.annotate(name, (xs[-1], ys[-1]), xytext=(6, 0), textcoords="offset points",
-                    va="center", fontsize=10)
     ax.set(xscale="log", yscale="log", xlabel="Кількість бронювань",
            ylabel="Середній час, с")
     ax.grid(True, which="major", color="#dddddd", linewidth=0.6)
-    ax.legend(frameon=False, loc="upper left")
-    ax.set_xlim(right=1.6e6)
+    ax.legend(frameon=False, loc="lower right", ncols=2)
     fig.tight_layout()
     fig.savefig(OUT / "time_vs_size.png")
 
@@ -182,4 +179,10 @@ def charts(table: list[dict[str, object]], workers_rows: list[dict[str, float]])
 
 
 if __name__ == "__main__":
-    main()
+    import sys
+
+    if "--charts-only" in sys.argv:  # redraw from saved results without re-measuring
+        saved = json.loads((OUT / "results.json").read_text(encoding="utf-8"))
+        charts(saved["benchmark"], saved["workers"])
+    else:
+        main()
