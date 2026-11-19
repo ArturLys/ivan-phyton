@@ -1,0 +1,20 @@
+# Configuration of the room importer (Lab 5)
+input:
+  path: data/rooms_import.csv
+
+output:
+  path: output/rooms_valid.json
+  errors_path: output/import_errors.json
+
+validation:
+  room_types: [single, double, suite]
+  statuses: [free, booked]
+  min_price: 0
+  max_room_number: 9999
+
+processing:
+  skip_invalid: true   # tolerant mode; false = strict mode
+
+logging:
+  level: INFO
+  file: logs/import.log
