@@ -4,11 +4,16 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "hotel-booking"
-version = "0.1.0"
+version = "0.6.0"
 description = "Hotel booking system - laboratory work for Professional Python (variant 8)"
 readme = "README.md"
 requires-python = ">=3.11"
 authors = [{ name = "Germanovych I. I." }]
+dependencies = ["pyyaml>=6.0"]
+
+[project.optional-dependencies]
+test = ["pytest>=8.0", "pytest-cov>=5.0", "pytest-asyncio>=0.23"]
+dev = ["mypy>=1.10", "types-PyYAML"]
 
 [project.scripts]
 hotel-booking = "hotel_booking.main:main"
@@ -22,3 +27,20 @@ hotel_booking = ["py.typed"]
 [tool.mypy]
 python_version = "3.11"
 mypy_path = "src"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = ["-ra", "--strict-markers"]
+markers = ["integration: integration tests (real files, several components)"]
+asyncio_mode = "strict"
+asyncio_default_fixture_loop_scope = "function"
+
+[tool.coverage.run]
+branch = true
+source = ["hotel_booking"]
+omit = ["*/main.py"]   # interactive/demo entry points are checked manually
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = false
+fail_under = 80
