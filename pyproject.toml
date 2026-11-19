@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hotel-booking"
+version = "0.1.0"
+description = "Hotel booking system - laboratory work for Professional Python (variant 8)"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "Germanovych I. I." }]
+
+[project.scripts]
+hotel-booking = "hotel_booking.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
