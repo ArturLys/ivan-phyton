@@ -1,5 +1,5 @@
 import pytest
-from category import apply_discount
+from discount import apply_discount
 
 
 def test_discount_weak() -> None:
