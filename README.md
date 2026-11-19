@@ -26,3 +26,11 @@ Features:
 ## Author
 
 Germanovych I. I., group FEP-31s
+
+## Database (Lab 7)
+
+    alembic upgrade head              # creates hotel.db (rooms, guests, reservations)
+    python -m hotel_booking.db.main   # persistence demo
+    pytest tests/integration/test_db.py -v
+
+The database URL is read from `DATABASE_URL` (default `sqlite:///hotel.db`).
