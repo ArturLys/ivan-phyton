@@ -1,0 +1,18 @@
+# docker compose up --build   ->   http://localhost:8000/docs
+services:
+  api:
+    build: .
+    image: hotel-booking:1.0.0
+    ports:
+      - "8000:8000"
+    environment:
+      APP_ENV: production
+      LOG_LEVEL: INFO
+      DATABASE_URL: sqlite:////app/data/hotel.db
+      PAYMENT_API_KEY: ${PAYMENT_API_KEY:-}   # taken from the shell / .env, never stored here
+    volumes:
+      - hotel-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  hotel-data:

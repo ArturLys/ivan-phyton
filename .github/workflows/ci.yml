@@ -44,11 +44,15 @@ jobs:
           python -m pip install build
           python -m build
           ls -l dist
+          test -f dist/hotel_booking-*.whl && test -f dist/hotel_booking-*.tar.gz
       - name: Install wheel in a clean environment
         run: |
           python -m venv /tmp/clean
           /tmp/clean/bin/pip install dist/*.whl
           /tmp/clean/bin/python -c "import hotel_booking; print(hotel_booking.__version__)"
+          cd /tmp
+          DATABASE_URL=sqlite:////tmp/smoke.db /tmp/clean/bin/hotel-booking init-db --demo
+          DATABASE_URL=sqlite:////tmp/smoke.db /tmp/clean/bin/hotel-booking rooms
       - uses: actions/upload-artifact@v4
         with:
           name: dist
@@ -63,6 +67,9 @@ jobs:
         run: docker build -t hotel-booking:${{ github.sha }} .
       - name: Smoke test /health
         run: |
-          docker run -d --name api -p 8000:8000 hotel-booking:${{ github.sha }}
-          for i in $(seq 1 20); do curl -fs http://localhost:8000/health && exit 0; sleep 1; done
+          docker run -d --name api -p 8000:8000 -e APP_ENV=production -e LOG_LEVEL=INFO hotel-booking:${{ github.sha }}
+          for i in $(seq 1 20); do
+            curl -fs http://localhost:8000/health | grep -q '"environment":"production"' && exit 0
+            sleep 1
+          done
           docker logs api; exit 1
