@@ -1,11 +1,33 @@
 # Hotel Booking System
 
-Course project for "Professional Python", variant 8 (Germanovych I. I., group FEP-31s).
+REST API and command-line tools for a small hotel: rooms, guests and reservations.
+Course project for "Professional Python", variant 8.
+
+## Description
 
 A hotel keeps rooms (number, type, price per night, status), guests and reservations.
 The system lists free rooms for a period, books and cancels rooms, finds the cheapest
 free room, calculates potential and actual revenue and never allows a room to be
 booked twice for overlapping dates (checked in the service and by a database trigger).
+
+## Features
+
+- Rooms, guests and reservations stored in SQLite through SQLAlchemy 2.0 (Alembic migrations)
+- Free rooms for a period, cheapest free room, potential / actual revenue
+- Date-conflict check: double booking returns `409 Conflict`
+- FastAPI REST API with Pydantic validation, Swagger UI (`/docs`), ReDoc, `/health`
+- Asynchronous availability checks (asyncio, HTTPX, Semaphore, retry with backoff)
+- CSV/JSON/YAML importer with logging, profiling and NumPy/cached analytics
+- Configuration only through environment variables (`pydantic-settings`), no secrets in Git
+- Wheel / sdist packaging, multi-stage Docker image (non-root, HEALTHCHECK), Docker Compose
+- GitHub Actions: ruff, format check, mypy --strict, pytest + coverage >= 80 %,
+  Python 3.11/3.12 matrix, package build + clean install, Docker build + smoke test
+
+## Requirements
+
+- Python 3.11 or 3.12
+- Docker 24+ (optional, for the container)
+- Git
 
 The project grew through 10 labs (git tags `lab01` ... `lab10`):
 
@@ -20,7 +42,7 @@ The project grew through 10 labs (git tags `lab01` ... `lab10`):
 | 7 | `db/`, `migrations/` | SQLite, SQLAlchemy, repositories, Alembic |
 | 8 | `api.py`, `schemas.py`, `availability_client.py` | FastAPI, asyncio, HTTPX |
 | 9 | `perf/`, `benchmarks/` | profiling, threads, processes, NumPy, caching |
-| 10 | `config.py`, `Dockerfile`, `.github/workflows/ci.yml` | packaging, Docker, CI |
+| 10 | `config.py`, `cli.py`, `Dockerfile`, `.github/workflows/ci.yml` | packaging, Docker, CI |
 
 ## Installation
 
@@ -30,26 +52,43 @@ The project grew through 10 labs (git tags `lab01` ... `lab10`):
 
 ## Configuration
 
-All settings come from environment variables (or a local `.env`, see `.env.example`):
+All settings come from environment variables or a local `.env` file:
+
+    cp .env.example .env        # Windows: copy .env.example .env
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `APP_ENV` | `development` | `development`, `test` or `production` |
+| `APP_ENV` (or `ENVIRONMENT`) | `development` | `development`, `test` or `production` |
 | `DATABASE_URL` | `sqlite:///hotel.db` | SQLAlchemy database URL |
-| `LOG_LEVEL` | `INFO` | `DEBUG` ... `ERROR` |
-| `PAYMENT_API_KEY` | - | secret, set only in the environment / GitHub Secrets |
+| `LOG_LEVEL` | `INFO` | `DEBUG`, `INFO`, `WARNING`, `ERROR` |
+| `HOST`, `PORT` | `127.0.0.1`, `8000` | address of `hotel-booking serve` |
+| `APP_NAME` | `Hotel Booking` | title shown in Swagger UI |
+| `PAYMENT_API_KEY` | - | secret: only in the environment / GitHub Secrets |
 
-`.env` is in `.gitignore`; no passwords or keys are stored in the code or the image.
+`development` enables auto-reload; `production` disables it. Changing a variable
+(`$env:LOG_LEVEL="DEBUG"` in PowerShell, `export LOG_LEVEL=DEBUG` in bash) changes the
+behaviour without touching the code. `hotel-booking config` prints the effective values
+with the secret masked.
 
-## Local run
+### Secrets
 
-    alembic upgrade head
-    uvicorn hotel_booking.api:app --reload     # or: hotel-booking-api
-    # Swagger UI: http://127.0.0.1:8000/docs, health: http://127.0.0.1:8000/health
+`.env` is in `.gitignore` and `.dockerignore`; `.env.example` contains only empty
+placeholders. No passwords, tokens or keys are stored in the code, the README, the
+Dockerfile or Git history; `PAYMENT_API_KEY` is a `SecretStr` and is never logged.
+In CI it comes from `${{ secrets.PAYMENT_API_KEY }}`.
 
-Console tools: `hotel-booking` (Lab 1 menu), `hotel-booking-import --config config.yaml`.
+## Running locally
 
-## Docker
+    hotel-booking init-db --demo          # create tables (+5 demo rooms) in DATABASE_URL
+    hotel-booking rooms --type double     # list rooms from the database
+    hotel-booking serve                   # REST API on HOST:PORT
+    # or: alembic upgrade head && uvicorn hotel_booking.api:app --reload
+
+Swagger UI: http://127.0.0.1:8000/docs, ReDoc: `/redoc`, schema: `/openapi.json`,
+health: `/health`. Other tools: `hotel-booking menu` (Lab 1 console menu),
+`hotel-booking-import --config config.yaml` (Lab 5 importer).
+
+## Running with Docker
 
     docker build -t hotel-booking:1.0.0 .
     docker run -d --name hotel -p 8000:8000 -e LOG_LEVEL=INFO -v hotel-data:/app/data hotel-booking:1.0.0
@@ -57,8 +96,11 @@ Console tools: `hotel-booking` (Lab 1 menu), `hotel-booking-import --config conf
 
 The SQLite database lives in the `hotel-data` volume, so data survives container restarts.
 The image is multi-stage, runs as a non-root user and has a `HEALTHCHECK`.
+Alembic migrations run automatically when the container starts. With Compose:
 
-## REST API
+    docker compose up --build
+
+## API
 
 | Method | Path | Description |
 |--------|------|-------------|
@@ -76,7 +118,7 @@ The image is multi-stage, runs as a non-root user and has a `HEALTHCHECK`.
 | DELETE | `/reservations/{id}` | cancel (204) |
 | GET | `/stats/summary` | summary computed with asyncio.gather |
 
-## Tests and quality
+## Testing
 
     ruff check . && ruff format --check .
     mypy src
@@ -85,6 +127,31 @@ The image is multi-stage, runs as a non-root user and has a `HEALTHCHECK`.
 ## Build
 
     python -m build        # dist/hotel_booking-1.0.0-py3-none-any.whl and .tar.gz
+    python -m venv test_env && test_env\Scripts\pip install dist\hotel_booking-1.0.0-py3-none-any.whl
+    test_env\Scripts\hotel-booking --version
+
+## Project structure
+
+    hotel_booking/
+    ├── .github/workflows/ci.yml   CI pipeline
+    ├── src/hotel_booking/
+    │   ├── api.py                 FastAPI application (REST API, /health)
+    │   ├── cli.py                 production CLI (`hotel-booking`)
+    │   ├── config.py              Settings from environment variables
+    │   ├── logging_setup.py       production logging
+    │   ├── schemas.py             Pydantic request/response models
+    │   ├── db/                    SQLAlchemy models, repositories, service layer
+    │   ├── domain/                OOP domain model (Lab 4)
+    │   ├── importer/              CSV/JSON/YAML importer (Lab 5)
+    │   ├── perf/                  optimised analytics (Lab 9)
+    │   └── analysis/, stream/     Labs 2-3
+    ├── tests/                     unit/ and integration/ tests (pytest)
+    ├── migrations/                Alembic migrations
+    ├── benchmarks/                Lab 9 benchmarks
+    ├── Dockerfile, .dockerignore, docker-compose.yml
+    ├── .env.example, .gitignore
+    ├── pyproject.toml, alembic.ini, LICENSE
+    └── README.md
 
 ## CI/CD
 
@@ -99,3 +166,11 @@ wheel into a clean environment, Docker build and a `/health` smoke test.
 3. `POST /reservations` for room 301, 20-23 Dec -> 201; the same room 21-22 Dec -> 409.
 4. `GET /rooms/available`, `/rooms/cheapest`, `/rooms/revenue?nights=3`.
 5. `DELETE /reservations/1` -> 204, the room is free again.
+
+## Authors
+
+Germanovych I. I., group FEP-31s, Ivan Franko National University of Lviv.
+
+## License
+
+MIT, see `LICENSE`.
