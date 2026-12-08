@@ -58,7 +58,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 app = FastAPI(
-    title="Hotel Booking API",
+    title=f"{get_settings().app_name} API",
     version=__version__,
     lifespan=lifespan,
     description="Variant 8: rooms, guests and reservations.",
@@ -66,10 +66,17 @@ app = FastAPI(
 
 
 def run() -> None:
-    """Console script `hotel-booking-api`."""
+    """Console script `hotel-booking-api`: host, port and reload come from Settings."""
     import uvicorn
 
-    uvicorn.run("hotel_booking.api:app", host="0.0.0.0", port=8000)  # noqa: S104
+    settings = get_settings()
+    uvicorn.run(
+        "hotel_booking.api:app",
+        host=settings.host,
+        port=settings.port,
+        reload=settings.reload,
+        log_level=settings.log_level.lower(),
+    )
 
 
 def get_service(request: Request) -> HotelDbService:

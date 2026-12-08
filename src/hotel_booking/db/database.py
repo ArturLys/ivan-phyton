@@ -1,10 +1,11 @@
 """Engine and Session factory."""
 
-import os
 from typing import Any
 
 from sqlalchemy import Engine, create_engine, event
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
+
+from hotel_booking.config import Settings
 
 DEFAULT_URL = "sqlite:///hotel.db"
 
@@ -14,7 +15,8 @@ class Base(DeclarativeBase):
 
 
 def database_url() -> str:
-    return os.environ.get("DATABASE_URL", DEFAULT_URL)
+    """DATABASE_URL from the environment or .env (via Settings)."""
+    return Settings().database_url
 
 
 def make_engine(url: str | None = None, echo: bool = False) -> Engine:
